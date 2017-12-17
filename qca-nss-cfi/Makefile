@@ -18,32 +18,48 @@ include $(INCLUDE_DIR)/package.mk
 
 PKG_BUILD_DEPENDS:=ocf-crypto-headers
 
-#
-# There was a drastic change in the Crypto API of Linux kenrel in May 2015.
-# In order to support the CFI drivers for kernel versions before May, 2015
-# i.e. 4.0 we have created a 'v1.0' directory with the driver files that will
-# work for kernels before 4.0.
-# For kernels 4.0 and newer, we have created a 'v2.0' directory that contains
-# the driver files which support the new changes in Crypto API.
-#
-ifeq ($(findstring 4.4, $(LINUX_VERSION)),)
- CFI_CRYPTOAPI_DIR:=cryptoapi/v1.0
- CFI_OCF_DIR:=ocf/v1.0
+ifeq ($(CONFIG_TARGET_ipq),y)
+subtarget:=$(SUBTARGET)
 else
- CFI_CRYPTOAPI_DIR:=cryptoapi/v2.0
- CFI_OCF_DIR:=ocf/v1.0
+subtarget:=ipq806x
+endif
+
+ifeq ($(findstring 4.4, $(LINUX_VERSION)),)
+#3.14 Kernel + ipq806x
+  CFI_CRYPTOAPI_DIR:=cryptoapi/v1.0
+  CFI_OCF_DIR:=ocf/v1.0
+else
+#4.4 Kernel
+ifneq (, $(findstring ipq807x, $(subtarget)))
+#4.4 Kernel + ipq807x
+  CFI_OCF_DIR:=ocf/v2.0
+  CFI_CRYPTOAPI_DIR:=cryptoapi/v2.0
+else
+#4.4 Kernel + ipq806x
+  CFI_CRYPTOAPI_DIR:=cryptoapi/v1.1
+  CFI_OCF_DIR:=ocf/v1.0
+endif
 endif
 
 define KernelPackage/qca-nss-cfi
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq806x||TARGET_ipq807x||TARGET_ipq +kmod-qca-nss-crypto +kmod-crypto-ocf @!LINUX_3_18
+  DEPENDS:=@TARGET_ipq806x||TARGET_ipq807x||TARGET_ipq_ipq807x||TARGET_ipq_ipq807x_64 +kmod-qca-nss-crypto +kmod-crypto-ocf +kmod-crypto-authenc @!LINUX_3_18
   TITLE:=Kernel driver for NSS cfi
   FILES:=$(PKG_BUILD_DIR)/$(CFI_OCF_DIR)/qca-nss-cfi-ocf.ko \
 	 $(PKG_BUILD_DIR)/ipsec/qca-nss-ipsec.ko \
 	 $(PKG_BUILD_DIR)/$(CFI_CRYPTOAPI_DIR)/qca-nss-cfi-cryptoapi.ko
   AUTOLOAD:=$(call AutoLoad,59,qca-nss-cfi-ocf qca-nss-cfi-cryptoapi qca-nss-ipsec)
+endef
+
+define Build/InstallDev/qca-nss-cfi
+	$(INSTALL_DIR) $(1)/usr/include/qca-nss-cfi
+	$(CP) $(PKG_BUILD_DIR)/$(CFI_CRYPTOAPI_DIR)/../exports/* $(1)/usr/include/qca-nss-cfi
+endef
+
+define Build/InstallDev
+	$(call Build/InstallDev/qca-nss-cfi,$(1))
 endef
 
 define KernelPackage/qca-nss-cfi/Description
@@ -65,6 +81,7 @@ define Build/Compile
 		CC="$(TARGET_CC)" \
 		CFI_CRYPTOAPI_DIR=$(CFI_CRYPTOAPI_DIR) \
 		CFI_OCF_DIR=$(CFI_OCF_DIR) \
+		SoC=$(subtarget) \
 		modules
 endef
 
