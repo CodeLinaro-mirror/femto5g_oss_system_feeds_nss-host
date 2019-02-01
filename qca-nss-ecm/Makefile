@@ -38,7 +38,6 @@ define KernelPackage/qca-nss-ecm/Default
 	+TARGET_ipq_ipq60xx:kmod-qca-nss-drv \
 	+TARGET_ipq_ipq60xx_64:kmod-qca-nss-drv \
 	+iptables-mod-extra +kmod-ipt-conntrack \
-	+kmod-ipv6 \
 	+kmod-pppoe @!LINUX_3_18
   TITLE:=QCA NSS Enhanced Connection Manager (ECM)
   FILES:=$(PKG_BUILD_DIR)/*.ko $(FILES_EXAMPLES)
@@ -161,7 +160,8 @@ ECM_MAKE_OPTS+=ECM_CLASSIFIER_HYFI_ENABLE=y \
 		ECM_INTERFACE_GRE_TAP_ENABLE=y \
 		ECM_INTERFACE_GRE_TUN_ENABLE=y \
 		ECM_INTERFACE_SIT_ENABLE=y \
-		ECM_INTERFACE_TUNIPIP6_ENABLE=y
+		ECM_INTERFACE_TUNIPIP6_ENABLE=y \
+		ECM_INTERFACE_RAWIP_ENABLE=y
 
 ifeq ($(CONFIG_TARGET_ipq_ipq40xx),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_BOND_ENABLE=y
