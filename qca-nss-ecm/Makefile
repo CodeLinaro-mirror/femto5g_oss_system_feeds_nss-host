@@ -18,11 +18,20 @@ LOCAL_VARIANT=$(patsubst qca-nss-ecm-%,%,$(patsubst qca-nss-ecm-%,%,$(BUILD_VARI
 include $(INCLUDE_DIR)/package.mk
 
 ifeq ($(CONFIG_QCA_NSS_ECM_EXAMPLES_PCC),y)
-	FILES_EXAMPLES=$(PKG_BUILD_DIR)/examples/ecm_pcc_test.ko
+       FILES_EXAMPLES=$(PKG_BUILD_DIR)/examples/ecm_pcc_test.ko
 endif
 
 ifeq ($(CONFIG_QCA_NSS_ECM_EXAMPLES_MARK),y)
-	FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_mark_test.ko
+       FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_mark_test.ko
+endif
+
+#Explicitly enable OVS external module, if ovsmgr is enabled.
+ifneq ($(CONFIG_PACKAGE_kmod-qca-ovsmgr),)
+CONFIG_QCA_NSS_ECM_OVS=y
+endif
+
+ifeq ($(CONFIG_QCA_NSS_ECM_OVS),y)
+       FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_ovs.ko
 endif
 
 define KernelPackage/qca-nss-ecm/Default
@@ -40,7 +49,8 @@ define KernelPackage/qca-nss-ecm/Default
 	+TARGET_ipq_ipq50xx:kmod-qca-nss-drv \
 	+TARGET_ipq_ipq50xx_64:kmod-qca-nss-drv \
 	+iptables-mod-extra +kmod-ipt-conntrack \
-	+kmod-pppoe @!LINUX_3_18
+	+kmod-pppoe @!LINUX_3_18 \
+	+PACKAGE_kmod-qca-ovsmgr:kmod-qca-ovsmgr
   TITLE:=QCA NSS Enhanced Connection Manager (ECM)
   FILES:=$(PKG_BUILD_DIR)/*.ko $(FILES_EXAMPLES)
   KCONFIG:=CONFIG_BRIDGE_NETFILTER=y \
@@ -200,6 +210,12 @@ ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-vxlanmgr),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
 endif
 
+ifneq ($(CONFIG_PACKAGE_kmod-qca-ovsmgr),)
+ECM_MAKE_OPTS+=ECM_INTERFACE_OVS_BRIDGE_ENABLE=y \
+		ECM_CLASSIFIER_OVS_ENABLE=y
+EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-ovsmgr
+endif
+
 # Keeping default as ipq806x for branches that does not have subtarget framework
 ifeq ($(CONFIG_TARGET_ipq),y)
 subtarget:=$(SUBTARGET)
@@ -220,10 +236,11 @@ define Build/Compile
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" SoC="$(subtarget)" \
 		EXAMPLES_BUILD_PCC="$(CONFIG_QCA_NSS_ECM_EXAMPLES_PCC)" \
 		EXAMPLES_BUILD_MARK="$(CONFIG_QCA_NSS_ECM_EXAMPLES_MARK)" \
+		EXAMPLES_BUILD_OVS="$(CONFIG_QCA_NSS_ECM_OVS)" \
 		modules
 endef
 
-define KernelPackage/qca-nss-ecm/config
+define KernelPackage/qca-nss-ecm-premium/config
 menu "ECM Configuration"
 	config QCA_NSS_ECM_EXAMPLES_PCC
 		bool "Build PCC usage example"
@@ -235,6 +252,12 @@ menu "ECM Configuration"
 		bool "Build Mark classifier usage example"
 		help
 			Selecting this will build the Mark classifier usage example module.
+		default n
+
+	config QCA_NSS_ECM_OVS
+		bool "Build OVS classifier external module"
+		help
+			Selecting this will build the OVS classifier external module.
 		default n
 endmenu
 endef
