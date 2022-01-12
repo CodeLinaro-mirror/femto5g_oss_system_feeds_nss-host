@@ -147,7 +147,6 @@ endef
 
 define KernelPackage/qca-nss-ecm-nonss/install
 $(call KernelPackage/qca-nss-ecm-standard/install, $(1))
-	sed -i 's/auto/sfe/g' $(1)/etc/config/ecm
 endef
 
 define KernelPackage/qca-nss-ecm-premium
@@ -268,6 +267,10 @@ ECM_MAKE_OPTS+=ECM_INTERFACE_OVPN_ENABLE=y
 endif
 
 ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-vxlanmgr),)
+ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
+endif
+
+ifneq ($(CONFIG_TARGET_ipq95xx),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
 endif
 
