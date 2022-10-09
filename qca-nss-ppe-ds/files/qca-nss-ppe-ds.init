@@ -1,0 +1,85 @@
+#!/bin/sh /etc/rc.common
+#
+# Copyright (c) 2021-2022 Qualcomm Innovation Center, Inc. All rights reserved.
+#
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose with or without fee is hereby granted, provided that the above
+# copyright notice and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+# WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+# MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+# ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+# WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+# ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+# OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+#
+
+configure_rps() {
+		# Resetting the priorities of PPE queues #4-15#
+		ssdk_sh qos qscheduler set 4 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 5 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 6 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 7 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 8 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 9 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 10 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 11 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 12 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 13 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 14 0 0 0 0 0 0 0 1 1 0 0 0
+
+		ssdk_sh qos qscheduler set 15 0 0 0 0 0 0 0 1 1 0 0 0
+		# For IRQ to core mapping
+		irq_rps=`grep edma_ppeds_rxfill_0 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep edma_ppeds_rxfill_1 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 2 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep edma_ppeds_rxfill_2 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep edma_ppeds_txcmpl_0 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep edma_ppeds_txcmpl_1 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 2 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep edma_ppeds_txcmpl_2 /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_rps/smp_affinity
+
+		irq_rps=`grep pci1_wlan_grp_dp /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		for entry in $irq_rps
+		do
+			echo 4 > /proc/irq/$entry/smp_affinity
+		done
+
+		irq_rps=`grep pci2_wlan_grp_dp /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		for entry in $irq_rps
+		do
+			echo 2 > /proc/irq/$entry/smp_affinity
+		done
+
+
+		irq_rps=`grep pci3_wlan_grp_dp /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		for entry in $irq_rps
+		do
+			echo 4 > /proc/irq/$entry/smp_affinity
+		done
+		echo " Configured the RPS for PPE DS mode"
+}
+
+start() {
+		configure_rps
+}
