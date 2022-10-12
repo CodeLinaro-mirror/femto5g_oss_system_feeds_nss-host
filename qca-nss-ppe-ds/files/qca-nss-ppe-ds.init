@@ -77,6 +77,16 @@ configure_rps() {
 		do
 			echo 4 > /proc/irq/$entry/smp_affinity
 		done
+
+		irq_num=`grep pci1_ppe_wbm_rel /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_num/smp_affinity
+
+		irq_num=`grep pci2_ppe_wbm_rel /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 2 > /proc/irq/$irq_num/smp_affinity
+
+		irq_num=`grep pci3_ppe_wbm_rel /proc/interrupts | cut -d ':' -f 1 | tr -d ' '`
+		echo 4 > /proc/irq/$irq_num/smp_affinity
+
 		echo " Configured the RPS for PPE DS mode"
 }
 
