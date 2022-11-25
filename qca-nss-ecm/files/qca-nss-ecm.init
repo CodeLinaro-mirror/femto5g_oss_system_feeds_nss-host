@@ -61,6 +61,7 @@ support_bridge() {
 load_sfe() {
 	local kernel_version=$(uname -r)
 
+	[ -e /lib/modules/$(uname -r)/pppoe.ko ] && modprobe pppoe.ko
 	[ -e "/lib/modules/$kernel_version/qca-nss-sfe.ko" ] && {
 		[ -d /sys/module/qca_nss_sfe ] || insmod qca-nss-sfe
 	}
