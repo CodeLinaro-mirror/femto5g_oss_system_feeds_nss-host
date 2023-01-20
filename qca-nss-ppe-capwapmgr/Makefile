@@ -30,7 +30,8 @@ define KernelPackage/qca-nss-ppe-capwapmgr
   TITLE:=Kernel driver for NSS capwap manager
   DEPENDS:=@TARGET_ipq95xx +kmod-qca-nss-drv-lite \
 		+kmod-pppoe @!LINUX_3_18 \
-		+kmod-qca-nss-ppe-vp
+		+kmod-qca-nss-ppe-vp \
+		+kmod-qca-nss-ppe-dtlsmgr
   FILES:=$(PKG_BUILD_DIR)/clients/capwapmgr/qca-nss-capwapmgr.ko
 endef
 
