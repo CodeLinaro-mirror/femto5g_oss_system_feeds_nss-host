@@ -17,19 +17,13 @@ MAKE_OPTS:=
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
 define KernelPackage/qca-nss-ppe-capwapmgr
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for NSS capwap manager
   DEPENDS:=@TARGET_ipq95xx +kmod-qca-nss-drv-lite \
-		+kmod-pppoe @!LINUX_3_18 \
+		+kmod-pppoe \
 		+kmod-qca-nss-ppe-vp \
 		+kmod-qca-nss-ppe-dtlsmgr
   FILES:=$(PKG_BUILD_DIR)/clients/capwapmgr/qca-nss-capwapmgr.ko
@@ -56,12 +50,12 @@ MAKE_OPTS+=capwap-mgr=y
 EXTRA_CFLAGS += -DNSS_CAPWAPMGR_ONE_NETDEV
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" \
-		SoC="$(subtarget)" \
+		SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 

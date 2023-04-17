@@ -13,13 +13,7 @@ endif
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
-ifneq (, $(findstring $(subtarget), "ipq53xx"))
+ifneq (, $(findstring $(CONFIG_TARGET_BOARD), "ipq53xx"))
 NSS_EIP_DIR:=eip196
 else
 NSS_EIP_DIR:=eip197
@@ -33,8 +27,7 @@ define KernelPackage/qca-nss-eip
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx\
-		+TARGET_ipq95xx:qca-nss-fw-eip-al\
+  DEPENDS:=+TARGET_ipq95xx:qca-nss-fw-eip-al \
 		+TARGET_ipq95xx:kmod-qca-nss-ppe
   TITLE:=Kernel driver for NSS EIP driver
   FILES:=$(PKG_BUILD_DIR)/driver/$(NSS_EIP_DIR)/qca-nss-eip.ko
@@ -56,9 +49,7 @@ define KernelPackage/qca-nss-eip-crypto
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq_ipq95xx_32||TARGET_ipq53xx\
-		+kmod-qca-nss-eip\
-		+kmod-crypto-authenc
+  DEPENDS:=+kmod-qca-nss-eip +kmod-crypto-authenc
   TITLE:=Kernel NSS EIP crypto client
   FILES:=$(PKG_BUILD_DIR)/clients/crypto/qca-nss-eip-crypto.ko
 endef
@@ -84,8 +75,7 @@ define KernelPackage/qca-nss-eip-ipsec
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
-	  	+kmod-qca-nss-eip \
+  DEPENDS:=+kmod-qca-nss-eip \
 		kmod-qca-nss-ecm \
 		+TARGET_ipq95xx:kmod-qca-nss-ppe-vp
   TITLE:=Kernel IPsec client for NSS EIP driver
@@ -117,7 +107,7 @@ MAKE_OPTS+=eip_ipsec=m
 endif
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CC="$(TARGET_CC)" \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
@@ -125,7 +115,7 @@ define Build/Compile
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" \
 		NSS_EIP_DIR=$(NSS_EIP_DIR) \
 		eip_crypto=$(eip_crypto) \
-		SoC="$(subtarget)" \
+		SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 

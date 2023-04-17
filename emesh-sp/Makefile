@@ -36,7 +36,7 @@ define Build/InstallDev
 endef
 
 define Build/Compile
-        $(MAKE) -C "$(LINUX_DIR)" \
+        $(KERNEL_MAKE) -C "$(LINUX_DIR)" \
                 CROSS_COMPILE="$(TARGET_CROSS)" \
                 ARCH="$(LINUX_KARCH)" \
                 M="$(PKG_BUILD_DIR)" \

@@ -35,40 +35,9 @@ define KernelPackage/qca-nss-ecm/Default
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Support
-  DEPENDS:=+TARGET_ipq806x:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq806x:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq807x:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq807x_64:kmod-qca-nss-drv \
-	+TARGET_ipq807x:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq60xx:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq60xx_64:kmod-qca-nss-drv \
-	+TARGET_ipq60xx:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq50xx:kmod-qca-nss-drv \
-	+TARGET_ipq_ipq50xx_64:kmod-qca-nss-drv \
-	+TARGET_ipq50xx:kmod-qca-nss-drv \
-	+iptables-mod-extra +kmod-ipt-conntrack \
-	+kmod-vxlan \
-	+kmod-pppoe @!LINUX_3_18 \
+  DEPENDS:=+iptables-mod-extra +kmod-ipt-conntrack \
+	+kmod-vxlan +kmod-pppoe \
 	+PACKAGE_kmod-qca-ovsmgr:kmod-qca-ovsmgr
-  TITLE:=QCA NSS Enhanced Connection Manager (ECM)
-  FILES:=$(PKG_BUILD_DIR)/*.ko $(FILES_EXAMPLES) $(PKG_BUILD_DIR)/examples/ecm_ae_select.ko
-  KCONFIG:=CONFIG_BRIDGE_NETFILTER=y \
-	CONFIG_NF_CONNTRACK_EVENTS=y \
-	CONFIG_NF_CONNTRACK_CHAIN_EVENTS=y \
-	CONFIG_NF_CONNTRACK_DSCPREMARK_EXT=y
-  MENU:=1
-  PROVIDES:=kmod-qca-nss-ecm
-endef
-
-define KernelPackage/qca-nss-ecm-nonss/Default
-  SECTION:=kernel
-  CATEGORY:=Kernel modules
-  SUBMENU:=Network Support
-  DEPENDS:=@TARGET_ipq50xx +PACKAGE_kmod-qca-hyfi-bridge:kmod-qca-hyfi-bridge +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +kmod-nat46 \
-	+iptables-mod-extra +kmod-ipt-conntrack +kmod-pppoe @!LINUX_3_18 +PACKAGE_kmod-qca-ovsmgr:kmod-qca-ovsmgr \
-	+kmod-l2tp +kmod-pppol2tp +kmod-pptp +kmod-qca-nss-sfe \
-	+kmod-vxlan \
-	+kmod-bonding PACKAGE_kmod-emesh-sp:kmod-emesh-sp
   TITLE:=QCA NSS Enhanced Connection Manager (ECM)
   FILES:=$(PKG_BUILD_DIR)/*.ko $(FILES_EXAMPLES) $(PKG_BUILD_DIR)/examples/ecm_ae_select.ko
   KCONFIG:=CONFIG_BRIDGE_NETFILTER=y \
@@ -107,8 +76,7 @@ define KernelPackage/qca-nss-ecm-standard
   TITLE+= (with standard features)
   VARIANT:=standard
   DEPENDS+=+PACKAGE_kmod-qca-mcs:kmod-qca-mcs +PACKAGE_kmod-qca-hyfi-bridge:kmod-qca-hyfi-bridge \
-	+TARGET_ipq95xx:kmod-qca-nss-sfe +TARGET_ipq95xx:kmod-qca-nss-ppe \
-	+TARGET_ipq53xx:kmod-qca-nss-sfe +TARGET_ipq53xx:kmod-qca-nss-ppe
+	+kmod-qca-nss-sfe +kmod-qca-nss-ppe
 endef
 
 define KernelPackage/qca-nss-ecm-standard/Description
@@ -125,22 +93,14 @@ $(call KernelPackage/qca-nss-ecm/Default)
   TITLE+= (with premium features)
   VARIANT:=premium
   DEPENDS+=+PACKAGE_kmod-qca-hyfi-bridge:kmod-qca-hyfi-bridge +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +kmod-nat46 \
-	+kmod-l2tp +kmod-pppol2tp +kmod-pptp +TARGET_ipq95xx:kmod-qca-nss-sfe +TARGET_ipq95xx:kmod-qca-nss-ppe \
-	+TARGET_ipq53xx:kmod-qca-nss-sfe +TARGET_ipq53xx:kmod-qca-nss-ppe \
+	+kmod-l2tp +kmod-pppol2tp +kmod-pptp +kmod-qca-nss-sfe +kmod-qca-nss-ppe \
 	+kmod-bonding PACKAGE_kmod-emesh-sp:kmod-emesh-sp
-endef
-
-define KernelPackage/qca-nss-ecm-nonss
-  $(call KernelPackage/qca-nss-ecm-nonss/Default)
-  TITLE+= (with no-nss for host mode)
-  VARIANT:=nonss
 endef
 
 define KernelPackage/qca-nss-ecm-wifi-plugin
   TITLE+= (with no-nss for host mode)
   VARIANT:=premium
-  DEPENDS+=@TARGET_ipq95xx||TARGET_ipq53xx \
-		+kmod-qca-wifi +kmod-qca-nss-ecm
+  DEPENDS+=+kmod-qca-wifi +kmod-qca-nss-ecm
   FILES+=$(PKG_BUILD_DIR)/ecm_wifi_plugins/ecm-wifi-plugin.ko
 endef
 
@@ -154,17 +114,8 @@ $(call KernelPackage/qca-nss-ecm/Description/Default)
 with the premium features enabled
 endef
 
-define KernelPackage/qca-nss-ecm-nonss/Description/Default
-$(call KernelPackage/qca-nss-ecm/Description/Default)
-with the No-NSS features enabled
-endef
-
 define KernelPackage/qca-nss-ecm-premium/Default/install
 $(call KernelPackage/qca-nss-ecm/install)
-endef
-
-define KernelPackage/qca-nss-ecm-nonss/install
-$(call KernelPackage/qca-nss-ecm-standard/install, $(1))
 endef
 
 define KernelPackage/qca-nss-ecm-premium
@@ -185,8 +136,7 @@ define KernelPackage/qca-nss-ecm-noload
   TITLE+= (with noload features)
   PROVIDES:=kmod-qca-nss-ecm
   VARIANT:=noload
-  DEPENDS+=+kmod-l2tp +kmod-pppol2tp +kmod-pptp +TARGET_ipq95xx:kmod-qca-nss-sfe +TARGET_ipq95xx:kmod-qca-nss-ppe \
-	   +TARGET_ipq53xx:kmod-qca-nss-sfe +TARGET_ipq53xx:kmod-qca-nss-ppe \
+  DEPENDS+=+kmod-l2tp +kmod-pppol2tp +kmod-pptp +kmod-qca-nss-sfe +kmod-qca-nss-ppe \
 	   +kmod-bonding +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +PACKAGE_kmod-qca-nss-ppe-mapt:kmod-nat46 \
 	   +TARGET_ipq95xx:kmod-emesh-sp
 endef
@@ -228,11 +178,6 @@ define Build/InstallDev
 	$(call Build/InstallDev/qca-nss-ecm,$(1))
 endef
 
-ifneq ($(VARIANT), nonss)
-EXTRA_CFLAGS+= \
-	-I$(STAGING_DIR)/usr/include/qca-nss-drv
-endif
-
 EXTRA_CFLAGS+= \
 	-I$(STAGING_DIR)/usr/include/qca-wifi \
 	-I$(STAGING_DIR)/usr/include/qca-nss-sfe \
@@ -266,21 +211,14 @@ ECM_MAKE_OPTS+=	ECM_INTERFACE_IPSEC_ENABLE=y \
 		ECM_INTERFACE_GRE_TUN_ENABLE=y \
 		ECM_INTERFACE_SIT_ENABLE=y \
 		ECM_INTERFACE_TUNIPIP6_ENABLE=y \
-		ECM_INTERFACE_RAWIP_ENABLE=y
-
-ifeq ($(CONFIG_TARGET_ipq_ipq40xx)$(CONFIG_TARGET_ipq40xx),)
-ECM_MAKE_OPTS+=ECM_INTERFACE_BOND_ENABLE=y
-endif
+		ECM_INTERFACE_RAWIP_ENABLE=y \
+		ECM_INTERFACE_BOND_ENABLE=y
 endif
 
 ifneq ($(CONFIG_KERNEL_IPQ_MEM_PROFILE),256)
 ifneq ($(CONFIG_LOWMEM_FLASH),y)
 ifneq ($(CONFIG_XFRM),)
 ECM_MAKE_OPTS+=ECM_XFRM_ENABLE=y
-endif
-ifeq ($(BUILD_VARIANT), nonss)
-ECM_MAKE_OPTS+=ECM_FRONT_END_SFE_ENABLE=y
-FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_sfe_l2.ko
 endif
 ECM_MAKE_OPTS+=ECM_NON_PORTED_SUPPORT_ENABLE=y
 endif
@@ -296,27 +234,10 @@ ifneq ($(CONFIG_PACKAGE_kmod-nat46),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_MAP_T_ENABLE=y
 endif
 
-ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-ovpn-link),)
-ECM_MAKE_OPTS+=ECM_INTERFACE_OVPN_ENABLE=y
-endif
-
-ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-vxlanmgr),)
-ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
-endif
-
-ifneq ($(CONFIG_TARGET_ipq95xx),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
 ECM_MAKE_OPTS+=ECM_FRONT_END_SFE_ENABLE=y
 ECM_MAKE_OPTS+=ECM_FRONT_END_PPE_ENABLE=y
 FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_sfe_l2.ko
-endif
-
-ifneq ($(CONFIG_TARGET_ipq53xx),)
-ECM_MAKE_OPTS+=ECM_INTERFACE_VXLAN_ENABLE=y
-ECM_MAKE_OPTS+=ECM_FRONT_END_SFE_ENABLE=y
-ECM_MAKE_OPTS+=ECM_FRONT_END_PPE_ENABLE=y
-FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_sfe_l2.ko
-endif
 
 ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-ppe-qdisc),)
 ECM_MAKE_OPTS+=ECM_FRONT_END_PPE_QOS_ENABLE=y
@@ -328,15 +249,12 @@ ECM_MAKE_OPTS+=ECM_INTERFACE_OVS_BRIDGE_ENABLE=y \
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-ovsmgr
 endif
 
-ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-igs),)
-ECM_MAKE_OPTS+=ECM_CLASSIFIER_DSCP_IGS=y
-endif
-
 ifneq ($(CONFIG_PACKAGE_kmod-emesh-sp),)
 ECM_MAKE_OPTS+=ECM_CLASSIFIER_EMESH_ENABLE=y
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/emesh-sp
 endif
 
+#TODO: Check what to do with this?
 ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-drv-mscs),)
 ifneq ($(CONFIG_PACKAGE_kmod-emesh-sp),)
 ECM_MAKE_OPTS+=ECM_CLASSIFIER_MSCS_SCS_ENABLE=y
@@ -359,31 +277,17 @@ ifneq ($(CONFIG_BRIDGE_VLAN_FILTERING),)
 ECM_MAKE_OPTS+=ECM_BRIDGE_VLAN_FILTERING_ENABLE=y
 endif
 
-# Keeping default as ipq806x for branches that does not have subtarget framework
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
-# Enable NSS frontend for all the platforms except ipq40xx, ipq95xx and ipq53xx
-ifeq ($(CONFIG_TARGET_ipq_ipq40xx)$(CONFIG_TARGET_ipq40xx)$(CONFIG_TARGET_ipq95xx)$(CONFIG_TARGET_ipq53xx),)
-ifneq ($(BUILD_VARIANT), nonss)
-ECM_MAKE_OPTS+=ECM_FRONT_END_NSS_ENABLE=y
-endif
-endif
-
 define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include/qca-nss-ecm
 	$(CP) $(PKG_BUILD_DIR)/exports/* $(1)/usr/include/qca-nss-ecm
 endef
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(ECM_MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(ECM_MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
-		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" SoC="$(subtarget)" \
+		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" SoC="$(CONFIG_TARGET_BOARD)" \
 		EXAMPLES_BUILD_PCC="$(CONFIG_QCA_NSS_ECM_EXAMPLES_PCC)" \
 		EXAMPLES_BUILD_MARK="$(CONFIG_QCA_NSS_ECM_EXAMPLES_MARK)" \
 		EXAMPLES_BUILD_OVS="$(CONFIG_QCA_NSS_ECM_OVS)" \
@@ -417,5 +321,4 @@ $(eval $(call KernelPackage,qca-nss-ecm-noload))
 $(eval $(call KernelPackage,qca-nss-ecm-standard))
 $(eval $(call KernelPackage,qca-nss-ecm-premium-noload))
 $(eval $(call KernelPackage,qca-nss-ecm-premium))
-$(eval $(call KernelPackage,qca-nss-ecm-nonss))
 $(eval $(call KernelPackage,qca-nss-ecm-wifi-plugin))

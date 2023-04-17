@@ -17,12 +17,6 @@ MAKE_OPTS:=
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
 define KernelPackage/qca-nss-ppe-tunipip6
   SECTION:=kernel
   CATEGORY:=Kernel modules
@@ -47,12 +41,12 @@ EXTRA_CFLAGS+= \
 MAKE_OPTS+=tunipip6-mgr=y
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" \
-		SoC="$(subtarget)" \
+		SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 

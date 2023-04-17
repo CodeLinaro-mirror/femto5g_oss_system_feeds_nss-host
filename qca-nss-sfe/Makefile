@@ -17,9 +17,7 @@ define KernelPackage/qca-nss-sfe
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Support
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq50xx||TARGET_ipq53xx +kmod-pppoe \
-	   +TARGET_ipq95xx:kmod-qca-nss-ppe-rule \
-	   +TARGET_ipq53xx:kmod-qca-nss-ppe-rule
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx +kmod-pppoe +kmod-qca-nss-ppe-rule
   TITLE:=Kernel data path for SFE
   FILES:=$(PKG_BUILD_DIR)/qca-nss-sfe.ko
   KCONFIG:=CONFIG_NF_CONNTRACK_EVENTS=y
@@ -54,15 +52,11 @@ else ifeq ($(CONFIG_LOWMEM_FLASH),y)
 EXTRA_CFLAGS+= -DSFE_MEM_PROFILE_LOW
 else ifeq ($(CONFIG_KERNEL_IPQ_MEM_PROFILE),512)
 EXTRA_CFLAGS+= -DSFE_MEM_PROFILE_MEDIUM
-ifneq ($(CONFIG_TARGET_ipq95xx)$(CONFIG_TARGET_ipq53xx),)
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-nss-ppe
 SFE_MAKE_OPTS+=SFE_RFS_SUPPORTED=y
-endif
 else
-ifneq ($(CONFIG_TARGET_ipq95xx)$(CONFIG_TARGET_ipq53xx),)
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-nss-ppe
 SFE_MAKE_OPTS+=SFE_RFS_SUPPORTED=y
-endif
 endif
 
 #PPE_QOS is supported only if PPE Qdisc is enabled
@@ -70,13 +64,10 @@ ifeq ($(CONFIG_PACKAGE_kmod-qca-nss-ppe-qdisc),y)
 SFE_MAKE_OPTS+=SFE_PPE_QOS_SUPPORTED=y
 endif
 
-#TSO is supported only on Alder and Miami
-ifeq ($(CONFIG_TARGET_ipq95xx)$(CONFIG_TARGET_ipq53xx), y)
 EXTRA_CFLAGS+= -DSFE_TSO_MAX_SEG_LIMIT_ENABLE
-endif
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)"  $(strip $(SFE_MAKE_OPTS))\
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)"  $(strip $(SFE_MAKE_OPTS))\
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \

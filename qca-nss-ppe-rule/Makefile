@@ -17,12 +17,6 @@ MAKE_OPTS:=
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
 define KernelPackage/qca-nss-ppe-rule
   SECTION:=kernel
   CATEGORY:=Kernel modules
@@ -56,12 +50,12 @@ MAKE_OPTS+=ppe-rule=y
 MAKE_OPTS+=PPE_RFS_ENABLED=y
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" \
-		SoC="$(subtarget)" \
+		SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 

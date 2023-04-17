@@ -16,7 +16,7 @@ define KernelPackage/$(PKG_NAME)
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Support
-  DEPENDS:=@TARGET_ipq50xx||TARGET_ipq95xx +kmod-pppoe
+  DEPENDS:=@TARGET_ipq95xx +kmod-pppoe
   TITLE:=Kernel driver for NSS UDP Speedtest
   FILES:=$(PKG_BUILD_DIR)/nss-udp-st.ko
 endef
@@ -37,7 +37,7 @@ endef
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/nss-udp-st-drv/
 
 define Build/Compile
-	$(MAKE) $(EXTRA_CFLAGS) -C "$(LINUX_DIR)" \
+	$(KERNEL_MAKE) $(EXTRA_CFLAGS) -C "$(LINUX_DIR)" \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \

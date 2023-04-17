@@ -17,18 +17,12 @@ MAKE_OPTS:=
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
+ifneq (, $(findstring _64, $(CONFIG_TARGET_BOARD)))
+hal_arch:=$(subst _64,,$(CONFIG_TARGET_BOARD))
+else ifneq (, $(findstring _32, $(CONFIG_TARGET_BOARD)))
+hal_arch:=$(subst _32,,$(CONFIG_TARGET_BOARD))
 else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
-ifneq (, $(findstring _64, $(subtarget)))
-hal_arch:=$(subst _64,,$(subtarget))
-else ifneq (, $(findstring _32, $(subtarget)))
-hal_arch:=$(subst _32,,$(subtarget))
-else
-hal_arch:=$(subtarget)
+hal_arch:=$(CONFIG_TARGET_BOARD)
 endif
 
 define KernelPackage/qca-nss-ppe-ds
@@ -36,19 +30,17 @@ define KernelPackage/qca-nss-ppe-ds
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for PPE Direct Switch (core driver)
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq95xx_32||TARGET_ipq53xx||TARGET_ipq53xx_32\
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
 	+kmod-qca-nss-ppe-vp \
 	+kmod-qca-nss-dp
   FILES:=$(PKG_BUILD_DIR)/drv/ppe_ds/qca-nss-ppe-ds.ko
   AUTOLOAD:=$(call AutoLoad,51,qca-nss-ppe-ds)
 endef
 
-ifneq (, $(findstring $(hal_arch),"ipq95xx" "ipq53xx"))
 define KernelPackage/qca-nss-ppe-ds/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/qca-nss-ppe-ds.init $(1)/etc/init.d/qca-nss-ppe-ds
 endef
-endif
 
 define KernelPackage/qca-nss-ppe-ds/Description
 Kernel module for PPE DS core driver
@@ -70,12 +62,12 @@ EXTRA_CFLAGS+= \
 MAKE_OPTS+=ppe-ds=y
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
 		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" \
-		SoC="$(subtarget)" \
+		SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 

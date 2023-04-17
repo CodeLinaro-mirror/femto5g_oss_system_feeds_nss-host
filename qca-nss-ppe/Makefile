@@ -42,7 +42,7 @@ define KernelPackage/qca-nss-ppe-bridge-mgr
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for NSS PPE bridge manager
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq95xx_32||TARGET_ipq53xx \
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
 		+kmod-qca-nss-ppe \
 		+kmod-qca-nss-ppe-vlan-mgr \
 		+PACKAGE_kmod-bonding:kmod-bonding \
@@ -60,7 +60,7 @@ define KernelPackage/qca-nss-ppe-vlan-mgr
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for NSS PPE vlan manager
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq95xx_32||TARGET_ipq53xx \
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
 		+kmod-qca-nss-ppe \
 		+PACKAGE_kmod-bonding:kmod-bonding
   FILES:=$(PKG_BUILD_DIR)/clients/vlan/qca-nss-ppe-vlan.ko
@@ -76,9 +76,9 @@ define KernelPackage/qca-nss-ppe-pppoe-mgr
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for NSS PPE PPPoE manager
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq95xx_32||TARGET_ipq53xx \
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
 		+kmod-qca-nss-ppe \
-		+kmod-pppoe @!LINUX_3_18 \
+		+kmod-pppoe \
 		+PACKAGE_kmod-bonding:kmod-bonding
   FILES:=$(PKG_BUILD_DIR)/clients/pppoe/qca-nss-ppe-pppoe-mgr.ko
   AUTOLOAD:=$(call AutoLoad,51,qca-nss-ppe-pppoe-mgr)
@@ -93,7 +93,7 @@ define KernelPackage/qca-nss-ppe-lag-mgr
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
   TITLE:=Kernel driver for NSS LAG manager
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq95xx_32||TARGET_ipq53xx \
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx \
 		+kmod-qca-nss-ppe \
 		+kmod-qca-nss-ppe-vlan-mgr \
 		+kmod-bonding
@@ -148,7 +148,7 @@ MAKE_OPTS+=lag-mgr=y
 endif
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \

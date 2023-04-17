@@ -18,10 +18,7 @@ define KernelPackage/qca-nss-dp
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq_ipq807x||TARGET_ipq_ipq807x_64||TARGET_ipq807x||TARGET_ipq_ipq60xx||TARGET_ipq_ipq60xx_64||TARGET_ipq60xx||TARGET_ipq_ipq50xx||TARGET_ipq_ipq50xx_64||TARGET_ipq50xx||TARGET_ipq95xx||TARGET_ipq53xx\
-		+kmod-qca-ssdk-nohnat \
-		+TARGET_ipq95xx:kmod-qca-nss-ppe \
-		+TARGET_ipq53xx:kmod-qca-nss-ppe
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx +kmod-qca-ssdk-nohnat kmod-qca-nss-ppe
   TITLE:=Kernel driver for NSS data plane
   FILES:=$(PKG_BUILD_DIR)/qca-nss-dp.ko
   AUTOLOAD:=$(call AutoLoad,31,qca-nss-dp)
@@ -40,12 +37,6 @@ EXTRA_CFLAGS+= \
 	-I$(STAGING_DIR)/usr/include/qca-ssdk \
 	-I$(STAGING_DIR)/usr/include/qca-nss-ppe
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
 ifeq ($(CONFIG_KERNEL_IPQ_MEM_PROFILE),256)
 EXTRA_CFLAGS+= -DNSS_DP_MEM_PROFILE_LOW
 else ifeq ($(CONFIG_LOWMEM_FLASH),y)
@@ -62,15 +53,14 @@ MAKE_OPTS+=dp-ppe-ds=y
 endif
 
 NSS_DP_HAL_DIR:=$(PKG_BUILD_DIR)/hal
-ifneq (, $(findstring _64, $(subtarget)))
-hal_arch:=$(subst _64,,$(subtarget))
-else ifneq (, $(findstring _32, $(subtarget)))
-hal_arch:=$(subst _32,,$(subtarget))
+ifneq (, $(findstring _64, $(CONFIG_TARGET_BOARD)))
+hal_arch:=$(subst _64,,$(CONFIG_TARGET_BOARD))
+else ifneq (, $(findstring _32, $(CONFIG_TARGET_BOARD)))
+hal_arch:=$(subst _32,,$(CONFIG_TARGET_BOARD))
 else
-hal_arch:=$(subtarget)
+hal_arch:=$(CONFIG_TARGET_BOARD)
 endif
 
-ifneq (, $(findstring $(hal_arch),"ipq95xx" "ipq53xx"))
 define KernelPackage/qca-nss-dp/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_DIR) $(1)/etc/config
@@ -79,7 +69,6 @@ define KernelPackage/qca-nss-dp/install
 	$(INSTALL_BIN) ./files/qca-nss-dp.conf $(1)/etc/config/qca_nss_dp
 	$(INSTALL_BIN) ./files/edma_dump $(1)/usr/bin/edma_dump
 endef
-endif
 
 define Build/Configure
 	$(LN) $(NSS_DP_HAL_DIR)/soc_ops/$(hal_arch)/nss_$(hal_arch).h \
@@ -87,7 +76,7 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \

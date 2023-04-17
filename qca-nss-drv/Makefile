@@ -11,32 +11,19 @@ ifeq ($(DUMP)$(PKG_VERSION),)
   PKG_VERSION:=$(shell git ls-remote $(PKG_SOURCE_URL) $(PKG_BRANCH) | cut -b -7)
 endif
 
-NSS_CLIENTS_DIR:=$(TOPDIR)/qca/src/qca-nss-clients
-
 include $(INCLUDE_DIR)/package.mk
-
-define KernelPackage/qca-nss-drv
-  SECTION:=kernel
-  CATEGORY:=Kernel modules
-  SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq806x||TARGET_ipq_ipq806x||TARGET_ipq_ipq807x||TARGET_ipq_ipq807x_64||TARGET_ipq807x||TARGET_ipq_ipq60xx||TARGET_ipq_ipq60xx_64||TARGET_ipq60xx||TARGET_ipq_ipq50xx||TARGET_ipq_ipq50xx_64||TARGET_ipq50xx \
-		+PACKAGE_kmod-qca-nss-gmac:kmod-qca-nss-gmac +PACKAGE_kmod-qca-nss-dp:kmod-qca-nss-dp @!LINUX_3_18
-  TITLE:=Kernel driver for NSS (core driver)
-  FILES:=$(PKG_BUILD_DIR)/qca-nss-drv.ko
-  AUTOLOAD:=$(call AutoLoad,32,qca-nss-drv)
-endef
 
 define KernelPackage/qca-nss-drv-lite
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq95xx +PACKAGE_kmod-qca-nss-dp:kmod-qca-nss-dp @!LINUX_3_18
+  DEPENDS:=@TARGET_ipq95xx +PACKAGE_kmod-qca-nss-dp:kmod-qca-nss-dp
   TITLE:=Kernel driver for NSS (core driver)
   FILES:=$(PKG_BUILD_DIR)/qca-nss-drv.ko
   AUTOLOAD:=$(call AutoLoad,32,qca-nss-drv)
 endef
 
-define KernelPackage/qca-nss-drv/install
+define KernelPackage/qca-nss-drv-lite/install
 	$(INSTALL_DIR) $(1)/lib/debug
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_DIR) $(1)/etc/sysctl.d
@@ -51,40 +38,16 @@ define KernelPackage/qca-nss-drv/install
 
 endef
 
-define KernelPackage/qca-nss-drv/Description
-This package contains a NSS driver for QCA chipset
-endef
-
 define KernelPackage/qca-nss-drv-lite/Description
-$(call KernelPackage/qca-nss-drv/Description)
-endef
-
-define KernelPackage/qca-nss-drv-lite/install
-$(call KernelPackage/qca-nss-drv/install,$(1))
+This package contains a NSS driver for QCA chipset
 endef
 
 define Build/InstallDev
 	mkdir -p $(1)/usr/include/qca-nss-drv
 	$(CP) $(PKG_BUILD_DIR)/exports/* $(1)/usr/include/qca-nss-drv/
-ifneq (, $(findstring $(subtarget), "ipq807x" "ipq807x_64" "ipq60xx" "ipq60xx_64" "ipq50xx" "ipq50xx_64"))
-	$(RM) $(1)/usr/include/qca-nss-drv/nss_ipsecmgr.h
-	$(INSTALL_DIR) $(1)/usr/include/qca-nss-clients
-	$(CP) $(NSS_CLIENTS_DIR)/exports/nss_ipsecmgr.h $(1)/usr/include/qca-nss-clients/.
-endif
 endef
 
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-nss-dp -I$(STAGING_DIR)/usr/include/qca-ssdk
-
-ifeq (, $(findstring $(subtarget), "ipq95xx"))
-EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-nss-gmac
-endif
-
-# Keeping default as ipq806x for branches that does not have subtarget framework
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
 
 ifeq ($(CONFIG_KERNEL_IPQ_MEM_PROFILE),256)
 EXTRA_CFLAGS+= -DNSS_MEM_PROFILE_LOW
@@ -102,7 +65,7 @@ ifeq ($(CONFIG_KERNEL_SKB_FIXED_SIZE_2K),y)
 EXTRA_CFLAGS+= -DNSS_SKB_FIXED_SIZE_2K
 endif
 
-ifneq (, $(findstring $(subtarget), "ipq95xx"))
+ifneq (, $(findstring $(CONFIG_TARGET_BOARD), "ipq95xx"))
 POINT_OFFLOAD_MAKE_OPTS=y
 DISABLE_DRV_MAKE_OPTS=y
 endif
@@ -139,10 +102,6 @@ DRV_MAKE_OPTS+=NSS_DRV_C2C_ENABLE=n \
         NSS_DRV_WIFI_MESH_ENABLE=n \
         NSS_DRV_IPV4_REASM_ENABLE=n \
         NSS_DRV_IPV6_REASM_ENABLE=n
-# Disable PPE bridge support for IPQ50xx.
-ifneq (, $(findstring $(subtarget), "ipq50xx"))
-        DRV_MAKE_OPTS+=NSS_DRV_BRIDGE_ENABLE=n
-endif
 endif
 
 ifeq ($(LOW_MEM_PROFILE_MAKE_OPTS),y)
@@ -172,17 +131,16 @@ DRV_MAKE_OPTS+=NSS_DRV_IPV6_ENABLE=n
 endif
 
 define Build/Configure
-	$(LN) arch/nss_$(subtarget).h $(PKG_BUILD_DIR)/exports/nss_arch.h
+	$(LN) arch/nss_$(CONFIG_TARGET_BOARD).h $(PKG_BUILD_DIR)/exports/nss_arch.h
 endef
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(DRV_MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(DRV_MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
-		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" SoC="$(subtarget)" \
+		EXTRA_CFLAGS="$(EXTRA_CFLAGS)" SoC="$(CONFIG_TARGET_BOARD)" \
 		modules
 endef
 
-$(eval $(call KernelPackage,qca-nss-drv))
 $(eval $(call KernelPackage,qca-nss-drv-lite))

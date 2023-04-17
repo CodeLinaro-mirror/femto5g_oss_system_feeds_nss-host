@@ -13,38 +13,14 @@ endif
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(CONFIG_TARGET_ipq),y)
-subtarget:=$(SUBTARGET)
-else
-subtarget:=$(CONFIG_TARGET_BOARD)
-endif
-
-LINUX_VER:=$(word 1, $(subst ., ,$(LINUX_VERSION))).$(word 2, $(subst ., ,$(LINUX_VERSION)))
-ifneq ($(findstring 3.14, $(LINUX_VER)),)
-#3.14 Kernel + ipq806x
-  CFI_CRYPTOAPI_DIR:=cryptoapi/v1.0
-  CFI_OCF_DIR:=ocf/v1.0
-  CFI_IPSEC_DIR:=ipsec/v1.0
-else
-#4.4/5.4 Kernel
-ifneq (, $(findstring $(subtarget), "ipq807x" "ipq807x_64" "ipq60xx" "ipq60xx_64" "ipq50xx" "ipq50xx_64""ipq95xx" "ipq95xx_32"))
-#4.4/5.4 + ipq807x/ipq60xx/ipq50xx
-  CFI_OCF_DIR:=ocf/v2.0
-  CFI_CRYPTOAPI_DIR:=cryptoapi/v2.0
-else
-#4.4 Kernel + ipq806x
-  CFI_CRYPTOAPI_DIR:=cryptoapi/v1.1
-  CFI_OCF_DIR:=ocf/v1.0
-  CFI_IPSEC_DIR:=ipsec/v1.0
-endif
-endif
+CFI_OCF_DIR:=ocf/v2.0
+CFI_CRYPTOAPI_DIR:=cryptoapi/v2.0
 
 define KernelPackage/qca-nss-cfi-cryptoapi
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq806x||TARGET_ipq_ipq806x||TARGET_ipq_ipq807x||TARGET_ipq_ipq807x_64||TARGET_ipq_ipq50xx||TARGET_ipq_ipq50xx_64||TARGET_ipq50xx||TARGET_ipq807x||TARGET_ipq_ipq60xx||TARGET_ipq_ipq60xx_64||TARGET_ipq60xx||TARGET_ipq95xx||TARGET_ipq95xx_32 \
-		+kmod-qca-nss-crypto +kmod-crypto-authenc @!LINUX_3_18
+  DEPENDS:=@TARGET_ipq95xx +kmod-qca-nss-crypto +kmod-crypto-authenc
   TITLE:=Kernel driver for NSS cfi
   FILES:=$(PKG_BUILD_DIR)/$(CFI_CRYPTOAPI_DIR)/qca-nss-cfi-cryptoapi.ko
   AUTOLOAD:=$(call AutoLoad,59,qca-nss-cfi-cryptoapi)
@@ -54,8 +30,7 @@ define KernelPackage/qca-nss-cfi-ocf
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq806x||TARGET_ipq_ipq806x||TARGET_ipq_ipq807x||TARGET_ipq_ipq807x_64||TARGET_ipq807x||TARGET_ipq_ipq50xx||TARGET_ipq_ipq50xx_64||TARGET_ipq50xx||TARGET_ipq_ipq60xx||TARGET_ipq_ipq60xx_64||TARGET_ipq60xx||TARGET_ipq95xx||TARGET_ipq95xx_32 \
-		+kmod-qca-nss-crypto +PACKAGE_kmod-crypto-ocf:kmod-crypto-ocf @!LINUX_3_18
+  DEPENDS:=@TARGET_ipq95xx +kmod-qca-nss-crypto +PACKAGE_kmod-crypto-ocf:kmod-crypto-ocf
   TITLE:=Kernel driver for NSS cfi
   FILES:=$(PKG_BUILD_DIR)/$(CFI_OCF_DIR)/qca-nss-cfi-ocf.ko
 
@@ -88,6 +63,7 @@ EXTRA_CFLAGS+= \
 	-I$(STAGING_DIR)/usr/include/crypto \
 	-I$(STAGING_DIR)/usr/include/qca-nss-drv
 
+#TODO: qca-nss-clients shouldn't be needed by ipq95xx
 ifneq (, $(findstring $(subtarget), "ipq95xx" "ipq95xx_32" "ipq807x" "ipq807x_64" "ipq60xx" "ipq60xx_64" "ipq50xx" "ipq50xx_64"))
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-nss-clients
 endif
@@ -102,7 +78,7 @@ MAKE_OPTS+=ocf=y
 endif
 
 define Build/Compile
-	$(MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
+	$(KERNEL_MAKE) -C "$(LINUX_DIR)" $(strip $(MAKE_OPTS)) \
 		CROSS_COMPILE="$(TARGET_CROSS)" \
 		ARCH="$(LINUX_KARCH)" \
 		M="$(PKG_BUILD_DIR)" \
@@ -111,7 +87,7 @@ define Build/Compile
 		CFI_CRYPTOAPI_DIR=$(CFI_CRYPTOAPI_DIR) \
 		CFI_OCF_DIR=$(CFI_OCF_DIR) \
 		CFI_IPSEC_DIR=$(CFI_IPSEC_DIR) \
-		SoC=$(subtarget) \
+		SoC=$(CONFIG_TARGET_BOARD) \
 		modules
 endef
 
