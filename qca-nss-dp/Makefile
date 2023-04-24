@@ -18,7 +18,7 @@ define KernelPackage/qca-nss-dp
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Devices
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx +kmod-qca-ssdk-nohnat kmod-qca-nss-ppe
+  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx +kmod-qca-ssdk-nohnat +kmod-qca-nss-ppe
   TITLE:=Kernel driver for NSS data plane
   FILES:=$(PKG_BUILD_DIR)/qca-nss-dp.ko
   AUTOLOAD:=$(call AutoLoad,31,qca-nss-dp)
@@ -48,8 +48,11 @@ endif
 ifeq ($(CONFIG_TARGET_ipq95xx_generic_QSDK_MinEnt), y)
 EXTRA_CFLAGS+= -DNSS_DP_POINT_OFFLOAD
 endif
+#TODO : Remove kernel version check once enable dp-ppe-ds
+ifneq ($(CONFIG_LINUX_6_1),y)
 ifneq ($(CONFIG_TARGET_ipq95xx)$(CONFIG_TARGET_ipq53xx),)
 MAKE_OPTS+=dp-ppe-ds=y
+endif
 endif
 
 NSS_DP_HAL_DIR:=$(PKG_BUILD_DIR)/hal
