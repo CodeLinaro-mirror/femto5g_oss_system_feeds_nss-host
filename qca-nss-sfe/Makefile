@@ -17,7 +17,7 @@ define KernelPackage/qca-nss-sfe
   SECTION:=kernel
   CATEGORY:=Kernel modules
   SUBMENU:=Network Support
-  DEPENDS:=@TARGET_ipq95xx||TARGET_ipq53xx +kmod-pppoe +kmod-qca-nss-ppe-rule
+  DEPENDS:=+kmod-pppoe +!LINUX_6_1:kmod-qca-nss-ppe-rule
   TITLE:=Kernel data path for SFE
   FILES:=$(PKG_BUILD_DIR)/qca-nss-sfe.ko
   KCONFIG:=CONFIG_NF_CONNTRACK_EVENTS=y
