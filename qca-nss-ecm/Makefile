@@ -93,7 +93,8 @@ $(call KernelPackage/qca-nss-ecm/Default)
   TITLE+= (with premium features)
   VARIANT:=premium
   DEPENDS+=+PACKAGE_kmod-qca-hyfi-bridge:kmod-qca-hyfi-bridge +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +kmod-nat46 \
-	+kmod-l2tp +kmod-pppol2tp +kmod-pptp +kmod-qca-nss-sfe +kmod-qca-nss-ppe \
+	+kmod-l2tp +kmod-pppol2tp +kmod-pptp +kmod-qca-nss-sfe +kmod-qca-nss-ppe +kmod-qca-nss-ppe-vp \
+	+kmod-qca-nss-ppe-vxlanmgr \
 	+kmod-bonding PACKAGE_kmod-emesh-sp:kmod-emesh-sp
 endef
 
