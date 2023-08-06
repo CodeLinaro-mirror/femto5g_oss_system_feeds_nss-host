@@ -117,6 +117,37 @@ define KernelPackage/qca-nss-ecm-standard/install
 $(call KernelPackage/qca-nss-ecm/Default/install, $(1))
 endef
 
+# Variant with additional features enabled for fsm profile
+define KernelPackage/qca-nss-ecm-fsm/Default
+$(call KernelPackage/qca-nss-ecm/Default)
+  TITLE+= (with fsm features)
+  VARIANT:=fsm
+  DEPENDS+=+kmod-nat46 \
+	+TARGET_ipq95xx:kmod-qca-nss-sfe +TARGET_ipq95xx:kmod-qca-nss-ppe \
+	+kmod-bonding
+endef
+
+define KernelPackage/qca-nss-ecm-fsm/Description/Default
+$(call KernelPackage/qca-nss-ecm/Description/Default)
+with the fsm features enabled
+endef
+
+define KernelPackage/qca-nss-ecm-fsm/Default/install
+$(call KernelPackage/qca-nss-ecm/install)
+endef
+
+define KernelPackage/qca-nss-ecm-fsm
+$(call KernelPackage/qca-nss-ecm-fsm/Default)
+endef
+
+define KernelPackage/qca-nss-ecm-fsm/Description
+$(call KernelPackage/qca-nss-ecm-fsm/Description/Default)
+endef
+
+define KernelPackage/qca-nss-ecm-fsm/install
+$(call KernelPackage/qca-nss-ecm-standard/install, $(1))
+endef
+
 # Variant with additional features enabled for premium profile
 define KernelPackage/qca-nss-ecm-premium/Default
 $(call KernelPackage/qca-nss-ecm/Default)
@@ -255,6 +286,9 @@ ECM_MAKE_OPTS+=ECM_MULTICAST_ENABLE=y
 EXTRA_CFLAGS+= -I$(STAGING_DIR)/usr/include/qca-mcs
 endif
 
+ifeq ($(LOCAL_VARIANT),fsm)
+ECM_MAKE_OPTS+=	ECM_INTERFACE_IPSEC_ENABLE=y
+else
 ifneq ($(LOCAL_VARIANT),standard)
 ECM_MAKE_OPTS+=	ECM_INTERFACE_IPSEC_ENABLE=y \
 		ECM_INTERFACE_PPTP_ENABLE=y \
@@ -267,6 +301,7 @@ ECM_MAKE_OPTS+=	ECM_INTERFACE_IPSEC_ENABLE=y \
 
 ifeq ($(CONFIG_TARGET_ipq_ipq40xx)$(CONFIG_TARGET_ipq40xx),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_BOND_ENABLE=y
+endif
 endif
 endif
 
@@ -412,3 +447,4 @@ $(eval $(call KernelPackage,qca-nss-ecm-premium-noload))
 $(eval $(call KernelPackage,qca-nss-ecm-premium))
 $(eval $(call KernelPackage,qca-nss-ecm-nonss))
 $(eval $(call KernelPackage,qca-nss-ecm-wifi-plugin))
+$(eval $(call KernelPackage,qca-nss-ecm-fsm))
