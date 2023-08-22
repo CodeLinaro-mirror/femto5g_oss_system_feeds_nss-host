@@ -185,7 +185,8 @@ define KernelPackage/qca-nss-ecm-noload
   VARIANT:=noload
   DEPENDS+=+kmod-l2tp +kmod-pppol2tp +kmod-pptp +TARGET_ipq95xx:kmod-qca-nss-sfe +TARGET_ipq95xx:kmod-qca-nss-ppe \
 	   +TARGET_ipq53xx:kmod-qca-nss-sfe +TARGET_ipq53xx:kmod-qca-nss-ppe \
-	   +kmod-bonding +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +PACKAGE_kmod-qca-nss-ppe-mapt:kmod-nat46
+	   +kmod-bonding +PACKAGE_kmod-qca-mcs:kmod-qca-mcs +PACKAGE_kmod-qca-nss-ppe-mapt:kmod-nat46 \
+	   +TARGET_ipq95xx:kmod-emesh-sp
 endef
 
 define KernelPackage/qca-nss-ecm-noload/Description
@@ -316,6 +317,10 @@ ECM_MAKE_OPTS+=ECM_FRONT_END_PPE_ENABLE=y
 FILES_EXAMPLES+=$(PKG_BUILD_DIR)/examples/ecm_sfe_l2.ko
 endif
 
+ifneq ($(CONFIG_PACKAGE_kmod-qca-nss-ppe-qdisc),)
+ECM_MAKE_OPTS+=ECM_FRONT_END_PPE_QOS_ENABLE=y
+endif
+
 ifneq ($(CONFIG_PACKAGE_kmod-qca-ovsmgr),)
 ECM_MAKE_OPTS+=ECM_INTERFACE_OVS_BRIDGE_ENABLE=y \
 		ECM_CLASSIFIER_OVS_ENABLE=y
@@ -391,7 +396,7 @@ menu "ECM Configuration"
 		bool "Build PCC usage example"
 		help
 			Selecting this will build the PCC classifier usage example module.
-		default n
+		default y if TARGET_ipq95xx || TARGET_ipq53xx
 
 	config QCA_NSS_ECM_EXAMPLES_MARK
 		bool "Build Mark classifier usage example"
