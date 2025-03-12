@@ -38,7 +38,7 @@ define KernelPackage/qca-nss-eip
 		+TARGET_ipq95xx:kmod-qca-nss-ppe
   TITLE:=Kernel driver for NSS EIP driver
   FILES:=$(PKG_BUILD_DIR)/driver/$(NSS_EIP_DIR)/qca-nss-eip.ko
-  AUTOLOAD:=$(call AutoLoad,52,qca-nss-eip)
+#  AUTOLOAD:=$(call AutoLoad,52,qca-nss-eip)
 endef
 
 define KernelPackage/qca-nss-eip/Description
